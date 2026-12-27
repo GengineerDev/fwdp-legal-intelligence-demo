@@ -1,4 +1,5 @@
 "use client";
+import Home from "./home";
 import { useState, useEffect } from "react";
 import { get, set } from "idb-keyval";
 import {
@@ -54,12 +55,38 @@ const icons = [
   History,
 ];
 const steps = [
-  "Explore the review queue and the records across matters.",
-  "Use the sample scan, process OCR, review and save under Luntian.",
-  "Open the newest record and compare the original with its text.",
-  "Ask about notice, follow the citation, then try the unsupported question.",
-  "Verify the original, then compare the altered sample.",
-  "Review events. Discuss private deployment and reset when ready.",
+  [
+    "Explore the workspace",
+    "Look at recent files and the review queue. Select Next to scan a document.",
+  ],
+  [
+    "Capture a page",
+    "Invite the attorney to select Use sample scanned document.",
+  ],
+  [
+    "Review the scan",
+    "Select Process OCR. Check the text, keep Luntian Trading and select Save reviewed document.",
+  ],
+  [
+    "Find the saved record",
+    "Open Storage addendum and compare the scan with its text.",
+  ],
+  [
+    "Ask about notice",
+    "Choose the first suggested question, then open the page 2 citation.",
+  ],
+  [
+    "Check the source",
+    "Read the termination clause. Does it confirm 30 days of written notice?",
+  ],
+  [
+    "Compare two files",
+    "Select Verify original, then Compare altered sample. Look for Match followed by Mismatch.",
+  ],
+  [
+    "Review the activity",
+    "Trace the scan, question and two comparisons. Finish returns to the overview.",
+  ],
 ];
 const questions = [
   "What is the notice period in the Luntian service agreement?",
@@ -108,6 +135,19 @@ export default function Page() {
       err("Enable browser storage and open over HTTPS, then refresh."),
     );
   }, []);
+  const [home, setHome] = useState(true);
+  if (home)
+    return (
+      <Home
+        enter={(guided) => {
+          setHome(false);
+          step(guided ? 0 : -1);
+          show(0);
+          toggle(false);
+          window.scrollTo(0, 0);
+        }}
+      />
+    );
   if (!state)
     return <main role="status">{error || "Opening local records…"}</main>;
   const { docs, events } = state;
@@ -138,6 +178,7 @@ export default function Page() {
     persist({ docs: list, events: [...entries, ...events] });
   }
   function go(n: number, doc?: RecordItem, p = 0, m = "All matters") {
+    step(-1);
     show(n);
     toggle(false);
     pick(doc?.id || "0");
@@ -157,8 +198,15 @@ export default function Page() {
     window.scrollTo(0, 0);
   }
   function tour(i: number) {
+    if (i === 5)
+      go(
+        7,
+        docs.find((d) => d.id === "0"),
+        1,
+      );
+    else go([0, 3, 3, 2, 4, 7, 5, 6][i]);
     step(i);
-    go([0, 3, 2, 4, 5, 6][i]);
+    window.scrollTo(0, 0);
   }
   function result(d: RecordItem) {
     return (
@@ -177,7 +225,10 @@ export default function Page() {
       <button
         key={d.id}
         className={"row " + (small ? "small" : "")}
-        onClick={() => go(7, d)}
+        onClick={() => {
+          go(7, d);
+          if (guide === 3) step(3);
+        }}
       >
         <span className="file">
           <FileText />
@@ -261,12 +312,16 @@ export default function Page() {
   return (
     <>
       <aside className={menu ? "open" : ""}>
-        <div className="brand">
+        <button
+          aria-label="Homepage"
+          className="brand"
+          onClick={() => setHome(true)}
+        >
           <Layers />
           <div>
             FWDP<small>Legal Intelligence</small>
           </div>
-        </div>
+        </button>
         <div className="eyebrow">Workspace</div>
         {icons.map((Icon, i) => (
           <button
@@ -317,19 +372,42 @@ export default function Page() {
       <main>
         {error && <p role="alert">{error}</p>}
         {guide >= 0 && (
-          <section className="flex items-center flex-wrap gap-3">
-            <b>{guide + 1} / 6</b>
-            <span className="flex-1 min-w-44">{steps[guide]}</span>
-            <button disabled={!guide} onClick={() => tour(guide - 1)}>
-              Back
-            </button>
-            <button onClick={() => step(-1)}>Skip</button>
-            <button
-              className="pink"
-              onClick={() => (guide === 5 ? step(-1) : tour(guide + 1))}
-            >
-              {guide === 5 ? "Finish" : "Next"}
-            </button>
+          <section className="tour" aria-label="Guided demo">
+            <div aria-live="polite">
+              <b>
+                Step {guide + 1} of 8 · {steps[guide][0]}
+              </b>
+              <div>
+                {guide === 3 &&
+                screen === 2 &&
+                !docs.some((d) => d.title === "Storage addendum")
+                  ? "Choose a sample record to inspect its original and text."
+                  : guide === 3 && screen === 7
+                    ? "Compare the page and transcript, then select Next."
+                    : steps[guide][1]}
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <button
+                disabled={!guide}
+                onClick={() => tour(guide === 3 ? 1 : guide - 1)}
+              >
+                Back
+              </button>
+              <button onClick={() => step(-1)}>Exit tour</button>
+              <button
+                className="pink"
+                onClick={() =>
+                  guide === 7 ? go(0) : tour(guide === 1 ? 3 : guide + 1)
+                }
+              >
+                {guide === 7
+                  ? "Finish"
+                  : guide === 1 || guide === 2 || guide === 4
+                    ? "Skip step"
+                    : "Next"}
+              </button>
+            </div>
           </section>
         )}
         <div className="heading">
@@ -340,7 +418,7 @@ export default function Page() {
           {!screen && guide < 0 && (
             <button className="pink" onClick={() => tour(0)}>
               <Play fill="currentColor" />
-              Start guided demo
+              Start Guided Demo
             </button>
           )}
           {screen === 2 && (
@@ -511,6 +589,9 @@ export default function Page() {
         )}
         {(screen === 3 || screen === 8) && (
           <Editor
+            onSample={() => {
+              if (guide === 1) step(2);
+            }}
             initial={screen === 8 ? current : undefined}
             save={(v) => {
               const { history, ...old } = current;
@@ -530,7 +611,8 @@ export default function Page() {
                 d,
                 [d, ...docs.filter((x) => x.id !== d.id)],
               );
-              go(7, d);
+              if (guide === 1 || guide === 2) tour(3);
+              else go(7, d);
             }}
           />
         )}
@@ -541,47 +623,53 @@ export default function Page() {
                 {record.matter} · {record.type} · {record.actor} ·{" "}
                 {new Date(record.time).toLocaleString()}
               </p>
-              <div className="flex items-end gap-2 flex-wrap">
-                <Select
-                  label="Revisions · 0 is latest"
-                  value={String(version)}
-                  options={[current, ...current.history].map((_, i) =>
-                    String(i),
-                  )}
-                  on={(v) => {
-                    V(+v);
-                    P(0);
-                  }}
-                />
-                <button
-                  onClick={() => {
-                    V(current.history.length);
-                    P(0);
-                  }}
-                >
-                  Original version
-                </button>
-                <button onClick={() => go(8, current)}>Edit latest</button>
-                <button onClick={() => go(5, current)}>Verify latest</button>
-                {current.pending && !version && (
+              <details>
+                <summary>Versions and review tools</summary>
+                <div className="flex items-end gap-2 flex-wrap">
+                  <Select
+                    label="Revisions · 0 is latest"
+                    value={String(version)}
+                    options={[current, ...current.history].map((_, i) =>
+                      String(i),
+                    )}
+                    on={(v) => {
+                      V(+v);
+                      P(0);
+                    }}
+                  />
                   <button
-                    className="primary"
-                    onClick={() =>
-                      log(
-                        ["Reviewed"],
-                        current,
-                        docs.map((d) =>
-                          d === current ? { ...d, pending: false } : d,
-                        ),
-                      )
-                    }
+                    onClick={() => {
+                      V(current.history.length);
+                      P(0);
+                    }}
                   >
-                    <CheckCircle2 />
-                    Mark reviewed
+                    Original version
                   </button>
-                )}
-              </div>
-              <p>SHA-256 · {record.hash}</p>
+                  <button onClick={() => go(8, current)}>Edit latest</button>
+                  <button onClick={() => go(5, current)}>Verify latest</button>
+                  {current.pending && !version && (
+                    <button
+                      className="primary"
+                      onClick={() =>
+                        log(
+                          ["Reviewed"],
+                          current,
+                          docs.map((d) =>
+                            d === current ? { ...d, pending: false } : d,
+                          ),
+                        )
+                      }
+                    >
+                      <CheckCircle2 />
+                      Mark reviewed
+                    </button>
+                  )}
+                </div>
+              </details>
+              <details>
+                <summary>File fingerprint</summary>
+                <p>SHA-256 · {record.hash}</p>
+              </details>
             </section>
             <section>
               <div className="bar">
@@ -619,12 +707,12 @@ export default function Page() {
           <>
             <section>
               <div className="bar">
-                <h2>Demo retrieval mode</h2>
+                <h2>Ask about your records</h2>
                 {scope}
               </div>
               <p>
-                Local passage search, without generative AI. AI assistance is
-                for document review. Verify the cited sources; legal judgment
+                Demo retrieval mode uses text search. AI assistance is for
+                document review. Verify the cited sources; legal judgment
                 remains with the lawyer.
               </p>
               <form
@@ -657,7 +745,13 @@ export default function Page() {
                       </p>
                       {hits.map(({ d, i, body }) => (
                         <div key={d.id + i}>
-                          <button className="link" onClick={() => go(7, d, i)}>
+                          <button
+                            className="link"
+                            onClick={() => {
+                              go(7, d, i);
+                              if (guide === 4) step(5);
+                            }}
+                          >
                             {d.title} · Page {i + 1}
                             <ArrowRight />
                           </button>
@@ -670,10 +764,10 @@ export default function Page() {
                   )}
                 </article>
               )}
-              <h2>Try a question</h2>
+              <h2>Suggested questions</h2>
               {questions.map((q) => (
                 <div key={q}>
-                  <button className="link text-left" onClick={() => query(q)}>
+                  <button className="suggestion" onClick={() => query(q)}>
                     {q}
                   </button>
                 </div>
@@ -684,8 +778,11 @@ export default function Page() {
         {screen === 5 && (
           <>
             <section>
-              <h2>Simulated proof registry</h2>
-              <p>Browser-local registration only. No blockchain transaction.</p>
+              <h2>Check a file for changes</h2>
+              <p>
+                Simulated registry · The comparison runs on this device. No
+                blockchain transaction.
+              </p>
               <Select
                 label="Registered original"
                 value={current.title + " · " + id.slice(0, 6)}
@@ -700,26 +797,32 @@ export default function Page() {
               <p>
                 {new Date(current.time).toLocaleString()} · {result(current)}
               </p>
-              {["Registered", "Calculated"].map((label, i) => (
-                <div key={label}>
-                  <b>{label} SHA-256</b>
-                  <article>
-                    <code>
-                      {(i ? hash : current.hash) || "Select a comparison below"}
-                    </code>
-                    {(!i || hash) && (
-                      <button
-                        aria-label={"Copy " + label}
-                        onClick={() =>
-                          navigator.clipboard.writeText(i ? hash : current.hash)
-                        }
-                      >
-                        <Copy />
-                      </button>
-                    )}
-                  </article>
-                </div>
-              ))}
+              <details>
+                <summary>Compare digital fingerprints (SHA-256)</summary>
+                {["Registered", "Calculated"].map((label, i) => (
+                  <div key={label}>
+                    <b>{label} SHA-256</b>
+                    <article>
+                      <code>
+                        {(i ? hash : current.hash) ||
+                          "Select a comparison below"}
+                      </code>
+                      {(!i || hash) && (
+                        <button
+                          aria-label={"Copy " + label}
+                          onClick={() =>
+                            navigator.clipboard.writeText(
+                              i ? hash : current.hash,
+                            )
+                          }
+                        >
+                          <Copy />
+                        </button>
+                      )}
+                    </article>
+                  </div>
+                ))}
+              </details>
               {hash && (
                 <h2
                   role="status"
@@ -732,13 +835,18 @@ export default function Page() {
               )}
               <div className="flex gap-3 flex-wrap my-4">
                 <button
-                  className="primary"
+                  className={
+                    guide === 6 && hash === current.hash ? "" : "primary"
+                  }
                   onClick={() => compare(current.sources.map((s) => s.file))}
                 >
                   Verify original
                 </button>
                 {id === "0" && !current.history.length && (
                   <button
+                    className={
+                      guide === 6 && hash === current.hash ? "primary" : ""
+                    }
                     onClick={async () =>
                       compare([
                         current.sources[0].file,
@@ -767,21 +875,28 @@ export default function Page() {
                   />
                 </label>
               </div>
+              {id === "0" && hash && hash !== current.hash && (
+                <p>
+                  For the altered sample, the notice period on page 2 changes
+                  from 30 days to 60 days.
+                </p>
+              )}
               <p>
-                Use all files in order. A match means byte equality with this
-                baseline. It cannot establish truth, prior originality,
-                authorship or admissibility, or prevent edits. Keep protected
-                storage, permissions, backups and versioning. Production proofs
-                could use keyed commitments or batched Merkle roots.
+                {hash
+                  ? hash === current.hash
+                    ? "The file matches the saved original."
+                    : "The file differs from the saved original. The original is unchanged."
+                  : "For a multi-page scan, select all files in the original order."}{" "}
+                A match cannot establish authorship, truth or admissibility.
               </p>
             </section>
           </>
         )}
         {screen === 6 && (
           <section>
-            <h2>Local demo events</h2>
+            <h2>Recent actions</h2>
             <p>
-              Editable browser history. A private pilot would need authenticated
+              Saved in this browser. A private pilot would need authenticated
               storage and a protected audit log.
             </p>
             <div className="filters">

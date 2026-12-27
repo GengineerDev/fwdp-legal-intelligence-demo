@@ -94,9 +94,11 @@ export function Preview({ s, page }: { s: Source; page: number }) {
   );
 }
 export function Editor({
+  onSample,
   initial,
   save,
 }: {
+  onSample: () => void;
   initial?: RecordItem;
   save: (v: Version) => void;
 }) {
@@ -231,6 +233,15 @@ export function Editor({
     <div className="split">
       <section>
         <h2>{initial ? "Append revision" : "Capture pages"}</h2>
+        <p>
+          {initial
+            ? "Update the details or text. A new version keeps the previous copy."
+            : sources.length
+              ? waiting
+                ? "Use OCR to turn the image into editable text."
+                : "Check the text against the original, then save the reviewed document."
+              : "Start with a sample or add a fictional file. OCR reads text from images."}
+        </p>
         <fieldset disabled={!!busy} className="flex flex-wrap gap-2">
           <button
             className="primary"
@@ -249,6 +260,7 @@ export function Editor({
                 },
               ]);
               if (!title) T("Storage addendum");
+              onSample();
             }}
           >
             <ScanLine />
@@ -404,19 +416,21 @@ export function Editor({
           </button>
         </section>
         <section>
-          <h2>Devices</h2>
-          <p>Illustrative storage capacity</p>
-          {stations.map((s, i) => (
-            <div className="flex justify-between py-2" key={s}>
-              {s}
-              <b>{[128, 256, 128, 64][i]} GB</b>
-            </div>
-          ))}
-          <p>
-            Use firm-owned phones with passcodes and encryption. Transfer
-            securely, verify backups and follow retention rules. This demo stays
-            on this browser.
-          </p>
+          <details>
+            <summary>Phone stations and safe handling</summary>
+            <p>Illustrative storage capacity</p>
+            {stations.map((s, i) => (
+              <div className="flex justify-between py-2" key={s}>
+                {s}
+                <b>{[128, 256, 128, 64][i]} GB</b>
+              </div>
+            ))}
+            <p>
+              Use firm-owned phones with passcodes and encryption. Transfer
+              securely, verify backups and follow retention rules. This demo
+              stays on this browser.
+            </p>
+          </details>
         </section>
       </div>
     </div>

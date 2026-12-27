@@ -1,12 +1,16 @@
-# Six-minute walkthrough
+# Eight-stage presentation
 
-Use a clean browser profile. Check the sample scan before presenting. Reset demo replaces all local records after confirmation.
+[Illustrated presenter manual](FWDP_Presenter_Manual.pdf) · [Solution profile](FWDP_Solution_Profile.pdf)
 
-1. Start guided demo on Overview. Contrast the review queue with searching paper files across three matters.
-2. In Capture select Use sample scanned document, then Process OCR. Check “Friday” against the image, correct errors and save under Luntian. On a phone use Camera with a fictional printout. If recognition stalls, cancel and select Enter manually.
-3. Advance to Documents. Search for Storage addendum and open it. Compare the captured image with its text. Edit latest saves a new revision and Original version recalls the first.
-4. Ask the suggested notice question. Open the page 2 citation and read the 30-day clause. Return via Ask AI and try lunar mining. Explain that keyword retrieval can miss synonyms and only quotes local records.
-5. Under Integrity verify the seeded warehouse agreement. Compare altered sample substitutes a 60-day clause in the second page. Show the two hashes and explain that the registry is simulated. Verify original again to restore the match.
-6. Filter Activity by action or station. Finish and discuss hosted fictional demos versus a private authenticated pilot. Reset before repeating.
+Use fictional files only. To rehearse with fresh data, open Explore Platform, choose Reset demo and confirm if all browser changes are disposable.
 
-If local state cannot be opened, verify HTTPS and browser storage permissions. Only if disposable, clear this origin’s site data and reload to regenerate fixtures.
+1. Select Start Guided Demo. Review Overview and select Next.
+2. In Capture, invite the attorney to select Use sample scanned document.
+3. Select Process OCR. Check Friday and the payment term. Keep Storage addendum under Luntian Trading (Demo). Select Save reviewed document.
+4. Open Storage addendum in Documents. Compare the page and text, then select Next.
+5. Under Suggested questions, choose the Luntian notice question. Select Warehouse service agreement · Page 2.
+6. Check the 30-day clause against the image. Select Next.
+7. Select Verify original and confirm Match. Select Compare altered sample and confirm Mismatch. Explain the simulated registry and select Next.
+8. Review Activity. Select Finish to return to Overview.
+
+Opening another workspace screen exits the tour. If OCR stalls, choose Cancel and Enter manually. Use the original browser throughout. No records sync across devices.
