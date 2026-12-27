@@ -1,0 +1,7 @@
+# Fictional data only
+
+This browser demo has no authentication, authorization, secure deletion, encryption guarantees or protected audit log. Anyone controlling the browser can edit the local baselines and records. Revisions retain previous copies by convention. Query events omit question content. The app processes files locally and does not send them to external storage or model providers. Do not use real records.
+
+One file uses SHA-256 of its exact bytes. Multiple files use SHA-256 of UTF-8 FWDP1 followed by LF, compact JSON array of ordered decimal byte lengths, LF, then raw file bytes in order. A PDF is a single file. Names, metadata and transcripts are excluded. Canvas rendering can differ across devices. Compare the saved bytes. Equality cannot prove authorship, prior originality, truth or legal admissibility. The local simulated registry has no independent timestamp or chain anchor.
+
+Before a pilot obtain legal, security, privacy and processing approvals. Use managed encrypted phones, private versioned encrypted storage, authenticated access, short-lived signed URLs, tested tenant and matter isolation, protected event logs, secure OCR and AI processing, deletion policies, backup and recovery drills. Consider private PostgreSQL with pgvector and access-filtered search. Keep content off-chain. Evaluate minimal keyed commitments or batch roots only after privacy review. No live LLM, Stellar adapter or shared storage is enabled.
